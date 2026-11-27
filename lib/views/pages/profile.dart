@@ -1,4 +1,5 @@
 import "package:flutter/material.dart";
+import 'package:get/get.dart';
 import 'package:netflix/views/widget/menu_tile.dart';
 import 'package:remixicon/remixicon.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -39,6 +40,11 @@ class Profile extends StatelessWidget {
               const SizedBox(height: 20),
               MenuTile(title: 'My List', icon: const Icon(Remix.check_line), onTap: () {}),
               MenuTile(
+                title: 'API Settings',
+                icon: const Icon(Icons.vpn_key_outlined),
+                onTap: () => Get.toNamed('/setup', arguments: {'edit': true}),
+              ),
+              MenuTile(
                 title: 'Request Feature', icon: const Icon(Remix.apps_line),
                 onTap: () async {
                   await launchUrl(
@@ -68,7 +74,7 @@ class Profile extends StatelessWidget {
                 },
               ),
               const SizedBox(height: 20),
-              Text('Version: 0.0.2(1051) 0.0.7-001', style: TextStyle(color: Colors.white.withOpacity(0.5)))
+              Text('Version: 1.1.0 (2)', style: TextStyle(color: Colors.white.withOpacity(0.5)))
             ],
           )
         ],

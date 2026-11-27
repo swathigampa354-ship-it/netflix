@@ -35,6 +35,7 @@ class HomeController extends GetxController {
   Future<void> getCategory(int page) async {
     try {
       _status.value = Status.LOADING;
+      if (page <= 1) _movies.value = [];
       final response = await _apiServices.getCategory(category!.toLowerCase(), page);
       _movies.value = [...movies, ...response];
       _status.value = Status.SUCCESS;

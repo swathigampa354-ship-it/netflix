@@ -2,12 +2,16 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:lottie/lottie.dart';
 import 'package:netflix/constant.dart';
+import 'package:netflix/services/config_service.dart';
 import 'package:netflix/views/pages/detail.dart';
+import 'package:netflix/views/pages/embed_player.dart';
 import 'package:netflix/views/pages/player.dart';
 import 'package:netflix/views/pages/root.dart';
+import 'package:netflix/views/pages/setup.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  await ConfigService.load();
   runApp(const MyApp());
 }
 
@@ -19,11 +23,15 @@ class MyApp extends StatelessWidget {
       title: 'Netflix',
       debugShowCheckedModeBanner: false,
       theme: themeData,
-      home: const SplashScreen(),
+      home: ConfigService.isConfigured
+          ? const SplashScreen()
+          : const SetupPage(),
       getPages: [
         GetPage(name: '/root', page: () => const Root(), transition: Transition.cupertino),
         GetPage(name: '/detail', page: () => const Detail(), transition: Transition.cupertino),
         GetPage(name: '/player', page: () => const Player(), transition: Transition.cupertino),
+        GetPage(name: '/setup', page: () => const SetupPage(), transition: Transition.cupertino),
+        GetPage(name: '/embed', page: () => const EmbedPlayer(), transition: Transition.fadeIn),
       ],
     );
   }

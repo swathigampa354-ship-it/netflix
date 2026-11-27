@@ -69,29 +69,57 @@ class _DetailState extends State<Detail> {
 
   void _playMovie({int? episode}) async {
     setState(() => movieLoading = true);
-    PlayerArgument argument;
-    List<SourceModel>? response;
+    try {
+      List<SourceModel> response;
 
-    if (data.numberOfSeasons != null) {
-      response = await _apiServices.getSources(
-        imdb: data.externalIds?.imdbId,
-        season: season,
-        episode: episode,
-      );
-    } else {
-      response = await _apiServices.getSources(imdb: data.externalIds?.imdbId);
+      if (data.numberOfSeasons != null) {
+        response = await _apiServices.getSources(
+          imdb: data.externalIds?.imdbId,
+          tmdb: data.id,
+          season: season,
+          episode: episode,
+        );
+      } else {
+        response = await _apiServices.getSources(
+          imdb: data.externalIds?.imdbId,
+          tmdb: data.id,
+        );
+      }
+
+      if (response.isNotEmpty) {
+        final source = response.first;
+        if (source.type == 'embed') {
+          // Embed sources play fullscreen in the in-app webview.
+          if (mounted) Get.toNamed('/embed', arguments: source.file);
+        } else {
+          final argument = PlayerArgument(
+              url: source.file!, subtitle: _c.subtitleRaw, movie: data);
+          SystemChrome.setPreferredOrientations([
+            DeviceOrientation.landscapeRight,
+            DeviceOrientation.landscapeLeft,
+          ]);
+          if (mounted) Get.toNamed('/player', arguments: argument);
+        }
+      } else if (mounted) {
+        Get.snackbar(
+          'Playback',
+          'No playable source found for this title.',
+          snackPosition: SnackPosition.BOTTOM,
+          margin: const EdgeInsets.all(10),
+        );
+      }
+    } catch (e) {
+      if (mounted) {
+        Get.snackbar(
+          'Playback',
+          'Could not load playback sources. Check your settings and connection.',
+          snackPosition: SnackPosition.BOTTOM,
+          margin: const EdgeInsets.all(10),
+        );
+      }
+    } finally {
+      if (mounted) setState(() => movieLoading = false);
     }
-
-    if (response.isNotEmpty) {
-      argument = PlayerArgument(url: response.first.file!, subtitle: _c.subtitleRaw, movie: data);
-      SystemChrome.setPreferredOrientations([
-        DeviceOrientation.landscapeRight,
-        DeviceOrientation.landscapeLeft,
-      ]);
-      if (mounted) Get.toNamed('/player', arguments: argument);
-    }
-
-    setState(() => movieLoading = false);
   }
 
   Future<void> _showSubtitle() {

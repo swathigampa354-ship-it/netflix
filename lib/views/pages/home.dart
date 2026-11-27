@@ -71,6 +71,45 @@ class _HomeState extends State<Home> {
     super.dispose();
   }
 
+  Widget _buildError() {
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.all(30),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const Icon(Icons.cloud_off, color: Colors.white54, size: 48),
+            const SizedBox(height: 12),
+            Text(
+              'Could not load content.\nCheck your API settings and connection.',
+              textAlign: TextAlign.center,
+              style: TextStyle(color: Colors.white.withOpacity(0.7)),
+            ),
+            const SizedBox(height: 18),
+            ElevatedButton(
+              onPressed: () async {
+                try {
+                  await _c.getData();
+                } catch (_) {}
+              },
+              style: defaultButton,
+              child: const Text('Retry'),
+            ),
+            const SizedBox(height: 10),
+            TextButton(
+              onPressed: () =>
+                  Get.toNamed('/setup', arguments: {'edit': true}),
+              child: const Text(
+                'API Settings',
+                style: TextStyle(color: Colors.white70),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -83,6 +122,8 @@ class _HomeState extends State<Home> {
                   if (_c.category == null) {
                     if (_c.status.isLoading) {
                       return const Center(child: CircularProgressIndicator());
+                    } else if (_c.status.isError && _c.data == null) {
+                      return _buildError();
                     } else {
                       HomeModel data = _c.data!;
                       return Stack(
@@ -194,7 +235,8 @@ class _HomeState extends State<Home> {
                                                             Get.toNamed(
                                                                 '/detail',
                                                                 arguments: data
-                                                                    .banner),
+                                                                    .banner
+                                                                    ?.tmdb),
                                                         style: primaryButton,
                                                         child: const Row(
                                                           children: [
@@ -314,6 +356,11 @@ class _HomeState extends State<Home> {
                     }
                   } else {
                     List<ItemModel> data = _c.movies;
+                    if (data.isEmpty) {
+                      return _c.status.isError
+                          ? _buildError()
+                          : const Center(child: CircularProgressIndicator());
+                    }
                     return Stack(
                       children: [
                         Positioned(
@@ -413,10 +460,11 @@ class _HomeState extends State<Home> {
                                                     ),
                                                     const SizedBox(width: 25),
                                                     ElevatedButton(
-                                                      onPressed: () =>
+                                                          onPressed: () =>
                                                           Get.toNamed('/detail',
-                                                              arguments:
-                                                                  data.first),
+                                                              arguments: data
+                                                                  .first
+                                                                  .tmdb),
                                                       style: primaryButton,
                                                       child: const Row(
                                                         children: [
